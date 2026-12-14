@@ -11,3 +11,16 @@ uploads/*
 
 # Dataset images are not required for model prediction
 dataset/DeepWeeds/images/
+
+# Ignore local prediction database
+database/*.db
+
+# Keep only the best trained model
+model/improved_model.keras
+model/stage1_best.keras
+model/stage2_best.keras
+model/trained_model.keras
+model/v2_final.keras
+
+# Accidental temporary file
+tatus
