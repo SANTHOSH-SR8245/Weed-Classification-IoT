@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.DS_Store
+
+# Uploaded prediction images
+uploads/*
+!uploads/.gitkeep
+
+# Dataset images are not required for model prediction
+dataset/DeepWeeds/images/

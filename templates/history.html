@@ -1,0 +1,1504 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Weed Classification | Prediction History</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23166b3b'/%3E%3Cpath d='M75 20C42 20 20 36 20 60c0 12 9 20 20 20 25 0 35-29 35-60Z' fill='%23a7f3b1'/%3E%3Cpath d='M22 78Q43 51 70 29' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <style>
+        :root {
+            --green: #25834d;
+            --dark-green: #176b3b;
+            --light-green: #e5f5e9;
+            --text: #244b35;
+            --muted: #789080;
+            --white: #ffffff;
+            --border: #e3eee5;
+            --shadow: 0 15px 45px rgba(37, 100, 58, .12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background:
+                linear-gradient(rgba(232, 247, 233, .78), rgba(232, 247, 233, .86)),
+                url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1800") center/cover fixed;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        .page-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            min-width: 255px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding: 27px 19px;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, .94);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, .9);
+            box-shadow: 8px 0 30px rgba(43, 100, 57, .07);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding: 5px;
+        }
+
+        .brand-icon {
+            width: 49px;
+            height: 49px;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            background: linear-gradient(145deg, #d8f4df, #a8e0b7);
+            font-size: 26px;
+            box-shadow: 0 8px 15px rgba(37, 131, 77, .17);
+            transition: .35s;
+        }
+
+        .brand-icon:hover {
+            transform: rotate(-12deg) scale(1.12);
+        }
+
+        .brand h2 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--dark-green);
+        }
+
+        .brand small {
+            display: block;
+            color: #8aa493;
+            font-size: 9px;
+            letter-spacing: 1.4px;
+            margin-top: 4px;
+            font-weight: 800;
+        }
+
+        /* LOGGED-IN USER */
+
+        .user-welcome {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 13px 11px;
+            margin: 0 3px 23px;
+            background: linear-gradient(135deg, #e6f6e9, #d4efda);
+            border: 1px solid #c5e8ce;
+            border-radius: 13px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .06);
+        }
+
+        .welcome-avatar {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #249a4c, #125d30);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .welcome-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .welcome-greeting {
+            color: #6b8972;
+            font-size: 10px;
+        }
+
+        .welcome-details strong {
+            color: #185b32;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .nav-heading {
+            color: #a0b3a5;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+            margin: 0 0 13px 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #718878;
+            padding: 14px 15px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--dark-green);
+            background: linear-gradient(110deg, #e3f6e8, #f2faf3);
+            transform: translateX(5px);
+            box-shadow: 0 7px 17px rgba(37, 131, 77, .10);
+        }
+
+        .nav-icon {
+            font-size: 19px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 17px;
+            border-radius: 17px;
+            background: linear-gradient(145deg, #edf9ef, #dff3e4);
+            border: 1px solid #dcefe0;
+            box-shadow: 0 7px 18px rgba(37, 131, 77, .07);
+        }
+
+        .sidebar-bottom p {
+            font-size: 11px;
+            line-height: 1.7;
+            color: #668270;
+        }
+
+        .online-status {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #36b86a;
+            box-shadow: 0 0 0 4px rgba(54, 184, 106, .13);
+        }
+
+        /* LOGOUT */
+
+        .logout-form {
+            margin-top: 22px;
+            width: 100%;
+        }
+
+        .logout-link {
+            width: 100%;
+            padding: 13px 15px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #d45a55;
+            background: linear-gradient(110deg, #fff1ef, #fff8f7);
+            border: 1px solid #f7dedb;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .3s ease;
+        }
+
+        .logout-link:hover {
+            background: linear-gradient(110deg, #ffe2df, #ffefed);
+            color: #b93631;
+            transform: translateX(5px);
+            box-shadow: 0 8px 17px rgba(205, 75, 65, .12);
+        }
+
+        .logout-icon {
+            font-size: 19px;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 32px 38px 25px;
+            animation: pageEnter .7s ease both;
+        }
+
+        @keyframes pageEnter {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .topbar h1 {
+            font-size: clamp(23px, 3vw, 30px);
+            color: #225d39;
+            font-weight: 800;
+        }
+
+        .topbar p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .page-badge {
+            padding: 11px 17px;
+            background: rgba(255, 255, 255, .85);
+            border: 1px solid white;
+            border-radius: 30px;
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+            box-shadow: 0 5px 15px rgba(37, 131, 77, .07);
+        }
+
+        /* HERO */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 32px;
+            min-height: 190px;
+            border-radius: 24px;
+            margin-bottom: 26px;
+            background:
+                linear-gradient(100deg, rgba(239, 250, 239, .95), rgba(225, 245, 226, .78)),
+                url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1400") center/cover;
+            border: 1px solid rgba(255, 255, 255, .95);
+            box-shadow: 0 16px 35px rgba(37, 100, 58, .10);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            transform-style: preserve-3d;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 650px;
+            transform: translateZ(20px);
+        }
+
+        .hero-tag {
+            display: inline-block;
+            padding: 7px 12px;
+            background: rgba(255, 255, 255, .85);
+            color: var(--green);
+            border-radius: 30px;
+            font-size: 9px;
+            letter-spacing: 1.2px;
+            font-weight: 800;
+            margin-bottom: 13px;
+        }
+
+        .hero h2 {
+            font-size: clamp(22px, 3vw, 29px);
+            color: #205d38;
+            margin-bottom: 9px;
+        }
+
+        .hero p {
+            color: #63816b;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .hero-image-wrap {
+            width: 125px;
+            height: 125px;
+            min-width: 125px;
+            border-radius: 50%;
+            padding: 7px;
+            background: linear-gradient(145deg, #ffffff, #c5e9cd);
+            box-shadow: 0 15px 28px rgba(32, 93, 56, .17);
+            transform: translateZ(35px);
+            animation: floatImage 4s ease-in-out infinite;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid white;
+        }
+
+        @keyframes floatImage {
+            0%, 100% {
+                transform: translateY(0) translateZ(35px);
+            }
+            50% {
+                transform: translateY(-8px) translateZ(35px);
+            }
+        }
+
+        /* SUMMARY CARDS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 19px;
+            margin-bottom: 27px;
+            perspective: 1000px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            padding: 22px;
+            background: rgba(255, 255, 255, .93);
+            border: 1px solid rgba(255, 255, 255, .98);
+            border-radius: 20px;
+            box-shadow: 0 9px 25px rgba(37, 100, 58, .07);
+            transition: .35s ease;
+            transform-style: preserve-3d;
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            right: -35px;
+            top: -45px;
+            background: rgba(216, 244, 223, .45);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) rotateX(4deg) rotateY(-3deg);
+            box-shadow: 0 19px 35px rgba(37, 100, 58, .15);
+        }
+
+        .stat-icon {
+            position: relative;
+            z-index: 1;
+            width: 43px;
+            height: 43px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #e9f9ec, #d2efd9);
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 6px 12px rgba(37, 131, 77, .09);
+        }
+
+        .stat-card h3 {
+            color: #8a9e8e;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .stat-number {
+            color: #286c42;
+            font-size: 27px;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+
+        /* HISTORY PANEL */
+
+        .history-panel {
+            background: rgba(255, 255, 255, .95);
+            border: 1px solid rgba(255, 255, 255, .98);
+            border-radius: 23px;
+            padding: 26px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 21px;
+        }
+
+        .panel-heading h2 {
+            color: #28663f;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .panel-heading p {
+            color: #91a496;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .result-count {
+            color: var(--green);
+            background: #e8f7eb;
+            padding: 8px 13px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* SEARCH */
+
+        .filter-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 23px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+        }
+
+        .search-box span {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8aa391;
+            font-size: 20px;
+        }
+
+        .search-box input,
+        .filter-select {
+            width: 100%;
+            height: 46px;
+            border: 1px solid #e2eee4;
+            background: #f8fcf8;
+            border-radius: 12px;
+            outline: none;
+            color: #476d52;
+            font-size: 12px;
+            padding: 0 14px;
+            transition: .25s;
+        }
+
+        .search-box input {
+            padding-left: 40px;
+        }
+
+        .search-box input:focus,
+        .filter-select:focus {
+            border-color: #8bc99a;
+            box-shadow: 0 0 0 4px rgba(68, 166, 94, .10);
+            background: white;
+        }
+
+        .filter-select {
+            max-width: 210px;
+            cursor: pointer;
+        }
+
+        /* PREDICTION GRID */
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+            perspective: 1200px;
+        }
+
+        .history-card {
+            min-width: 0;
+            overflow: hidden;
+            border-radius: 19px;
+            background: linear-gradient(145deg, #ffffff, #f9fdf9);
+            border: 1px solid #e4f0e6;
+            box-shadow: 0 7px 19px rgba(37, 100, 58, .07);
+            transition: .35s ease;
+            transform-style: preserve-3d;
+        }
+
+        .history-card:hover {
+            transform: translateY(-8px) rotateX(2deg);
+            box-shadow: 0 19px 35px rgba(37, 100, 58, .15);
+        }
+
+        .thumbnail-wrap {
+            position: relative;
+            padding: 11px;
+            background: linear-gradient(145deg, #edf8ef, #dcefe0);
+        }
+
+        .image-open-btn {
+            display: block;
+            position: relative;
+            width: 100%;
+            height: 195px;
+            padding: 0;
+            overflow: hidden;
+            border: 0;
+            border-radius: 12px;
+            background: #e4f0e5;
+            cursor: zoom-in;
+            box-shadow: 0 6px 15px rgba(37, 100, 58, .12);
+        }
+
+        .history-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .5s ease;
+        }
+
+        .image-open-btn:hover .history-image {
+            transform: scale(1.09);
+        }
+
+        .image-hint {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            padding: 7px 11px;
+            border-radius: 20px;
+            color: #23663c;
+            background: rgba(255, 255, 255, .94);
+            font-size: 9px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+            pointer-events: none;
+        }
+
+        .card-details {
+            padding: 16px;
+        }
+
+        .saved-label {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #e4f5e8;
+            color: #27834d;
+            font-size: 8px;
+            letter-spacing: 1px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .card-details h3 {
+            font-size: 17px;
+            color: #286c42;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 0;
+            border-top: 1px solid #edf3ed;
+            font-size: 10px;
+        }
+
+        .detail-line span:first-child {
+            color: #8da091;
+        }
+
+        .detail-line strong {
+            color: #52735b;
+            text-align: right;
+        }
+
+        .confidence-value {
+            color: #23834b !important;
+        }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 20px;
+            background: #f8fcf8;
+            border: 1px dashed #cfe5d2;
+            border-radius: 17px;
+            display: none;
+        }
+
+        .empty-icon {
+            font-size: 43px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            color: #38764c;
+            font-size: 17px;
+        }
+
+        .empty-state p {
+            color: #8ba091;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .empty-state a {
+            color: #25834d;
+            font-weight: 800;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .footer {
+            text-align: center;
+            color: #78927e;
+            font-size: 10px;
+            padding: 25px 10px 5px;
+        }
+
+        /* IMAGE MODAL */
+
+        .image-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(45, 95, 57, .35);
+            backdrop-filter: blur(10px);
+        }
+
+        .image-modal.show {
+            display: flex;
+        }
+
+        .modal-card {
+            position: relative;
+            width: min(780px, 100%);
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid rgba(255, 255, 255, .98);
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(25, 75, 40, .25);
+            animation: modalAppear .3s ease;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            flex: 0 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 17px 22px;
+            border-bottom: 1px solid #edf3ed;
+        }
+
+        .modal-header h2 {
+            font-size: 17px;
+            color: #276b41;
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            border: 1px solid #dcece0;
+            border-radius: 12px;
+            background: #f1faf2;
+            color: #267d48;
+            font-size: 24px;
+            font-weight: 700;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: .2s;
+        }
+
+        .modal-close:hover {
+            background: #dff3e4;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 18px 22px 23px;
+            scrollbar-width: thin;
+            scrollbar-color: #a7d5b1 #edf7ef;
+        }
+
+        .modal-image-frame {
+            width: 100%;
+            min-height: 180px;
+            max-height: 65vh;
+            padding: 9px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border-radius: 18px;
+            background: #f1f9f1;
+            border: 1px solid #e2f0e4;
+        }
+
+        .modal-image {
+            display: block;
+            max-width: 100%;
+            max-height: calc(65vh - 18px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .modal-info {
+            padding: 18px 5px 3px;
+        }
+
+        .modal-info h3 {
+            font-size: 21px;
+            color: #286c42;
+            margin-bottom: 13px;
+        }
+
+        .modal-meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .meta-box {
+            padding: 13px;
+            background: #f5faf5;
+            border: 1px solid #e7f1e8;
+            border-radius: 12px;
+        }
+
+        .meta-box span {
+            display: block;
+            color: #8ba091;
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        .meta-box strong {
+            color: #376d49;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:1100px) {
+            .history-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width:850px) {
+            .sidebar {
+                width: 215px;
+                min-width: 215px;
+            }
+
+            .main-content {
+                padding: 25px 20px;
+            }
+        }
+
+        @media(max-width:650px) {
+
+            .page-layout {
+                display: block;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                min-width: 0;
+                height: auto;
+                min-height: auto;
+                padding: 15px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .user-welcome {
+                margin: 5px 3px 12px;
+            }
+
+            .nav-heading,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .nav-links {
+                flex-direction: row;
+                gap: 7px;
+                overflow-x: auto;
+                padding-bottom: 5px;
+            }
+
+            .nav-links a {
+                white-space: nowrap;
+                padding: 10px 12px;
+                font-size: 11px;
+            }
+
+            .logout-form {
+                margin-top: 10px;
+                width: fit-content;
+            }
+
+            .logout-link {
+                width: auto;
+                padding: 9px 13px;
+                font-size: 11px;
+            }
+
+            .main-content {
+                padding: 22px 14px;
+            }
+
+            .hero {
+                padding: 22px;
+            }
+
+            .hero-image-wrap {
+                width: 78px;
+                height: 78px;
+                min-width: 78px;
+            }
+
+            .stats-grid {
+                gap: 9px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-number {
+                font-size: 21px;
+            }
+
+            .history-panel {
+                padding: 16px;
+            }
+
+            .history-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .image-open-btn {
+                height: 230px;
+            }
+
+            .filter-row {
+                flex-direction: column;
+            }
+
+            .filter-select {
+                max-width: none;
+            }
+
+            .page-badge {
+                display: none;
+            }
+
+            .modal-card {
+                max-height: 94vh;
+                border-radius: 17px;
+            }
+
+            .modal-body {
+                padding: 12px;
+            }
+
+            .modal-image-frame {
+                max-height: 58vh;
+                min-height: 160px;
+            }
+
+            .modal-image {
+                max-height: calc(58vh - 18px);
+            }
+
+            .modal-meta {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">🌿</div>
+                <div>
+                    <h2>Weed Classification</h2>
+                    <small>DEEP LEARNING SYSTEM</small>
+                </div>
+            </div>
+
+            <!-- LOGGED-IN USER -->
+            <div class="user-welcome">
+
+                <div class="welcome-avatar">
+                    {{ (session.get('user_name') or 'User')[0]|upper }}
+                </div>
+
+                <div class="welcome-details">
+                    <span class="welcome-greeting">Hi, welcome back!</span>
+                    <strong>{{ session.get('user_name') or 'User' }}</strong>
+                </div>
+
+            </div>
+
+            <div class="nav-heading">MAIN MENU</div>
+
+            <!-- NAVIGATION -->
+            <nav class="nav-links">
+
+                <a href="{{ url_for('home') }}">
+                    <span class="nav-icon">🏠</span>
+                    Home
+                </a>
+
+                <a href="{{ url_for('dashboard') }}">
+                    <span class="nav-icon">📊</span>
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('history') }}" class="active">
+                    <span class="nav-icon">📁</span>
+                    Prediction History
+                </a>
+
+            </nav>
+
+            <!-- LOGOUT -->
+            <form action="{{ url_for('auth.logout') }}" method="POST" class="logout-form">
+
+                <button type="submit" class="logout-link">
+                    <span class="logout-icon">↪</span>
+                    Logout
+                </button>
+
+            </form>
+
+            <div class="sidebar-bottom">
+                <p>
+                    Deep learning-based weed identification with
+                    IoT-based data communication.
+                </p>
+
+                <div class="online-status">
+                    <span class="online-dot"></span>
+                    Application Online
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Prediction History</h1>
+                    <p>Review your previously saved weed classification results.</p>
+                </div>
+
+                <div class="page-badge">
+                    🌱 CLASSIFICATION RECORDS
+                </div>
+            </header>
+
+            <!-- HERO -->
+            <section class="hero">
+
+                <div class="hero-content">
+                    <span class="hero-tag">
+                        MOBILENETV2 · IMAGE CLASSIFICATION
+                    </span>
+
+                    <h2>Classification History</h2>
+
+                    <p>
+                        Explore previously analyzed plant images, view their
+                        classification results, and review saved confidence scores.
+                    </p>
+                </div>
+
+                <div class="hero-image-wrap">
+                    <img class="hero-image"
+                        src="https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=500"
+                        alt="Green plant">
+                </div>
+
+            </section>
+
+            <!-- SUMMARY CARDS -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">📁</div>
+                    <h3>Total Predictions</h3>
+                    <div class="stat-number">{{ predictions|length }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🌿</div>
+                    <h3>Weed Detected</h3>
+                    <div class="stat-number">
+                        {{ predictions|selectattr('predicted_class', 'ne', 'Negative')|list|length }}
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🍃</div>
+                    <h3>Negative Results</h3>
+                    <div class="stat-number">
+                        {{ predictions|selectattr('predicted_class', 'equalto', 'Negative')|list|length }}
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- HISTORY SECTION -->
+            <section class="history-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Saved Classification Results</h2>
+                        <p>Click any image to view its full-size preview.</p>
+                    </div>
+
+                    <span class="result-count">
+                        {{ predictions|length }} RECORDS
+                    </span>
+                </div>
+
+                <!-- SEARCH -->
+                <div class="filter-row">
+
+                    <div class="search-box">
+                        <span>⌕</span>
+                        <input type="text" id="searchInput"
+                            placeholder="Search by weed name..." autocomplete="off">
+                    </div>
+
+                    <select class="filter-select" id="classFilter">
+                        <option value="all">All Classifications</option>
+                        <option value="Chinee apple">Chinee apple</option>
+                        <option value="Lantana">Lantana</option>
+                        <option value="Parkinsonia">Parkinsonia</option>
+                        <option value="Parthenium">Parthenium</option>
+                        <option value="Prickly acacia">Prickly acacia</option>
+                        <option value="Rubber vine">Rubber vine</option>
+                        <option value="Siam weed">Siam weed</option>
+                        <option value="Snake weed">Snake weed</option>
+                        <option value="Negative">Negative</option>
+                    </select>
+
+                </div>
+
+                <!-- HISTORY CARDS -->
+                <div class="history-grid" id="historyGrid">
+
+                    {% for item in predictions %}
+
+                    <article class="history-card"
+                        data-class="{{ item.predicted_class|lower }}"
+                        data-name="{{ item.predicted_class|lower }}">
+
+                        <div class="thumbnail-wrap">
+
+                            <button type="button" class="image-open-btn"
+                                aria-label="View image for {{ item.predicted_class }}"
+                                data-image="{{ url_for('uploaded_file', filename=item.image_filename) }}"
+                                data-name="{{ item.predicted_class }}"
+                                data-confidence="{{ '%.2f'|format(item.confidence) }}"
+                                data-date="{{ item.created_at }}"
+                                data-id="{{ item.id }}">
+
+                                <img class="history-image"
+                                    src="{{ url_for('uploaded_file', filename=item.image_filename) }}"
+                                    alt="{{ item.predicted_class }}" loading="lazy">
+
+                                <span class="image-hint">↗ View Image</span>
+
+                            </button>
+
+                        </div>
+
+                        <div class="card-details">
+
+                            <span class="saved-label">
+                                SAVED CLASSIFICATION RESULT
+                            </span>
+
+                            <h3>{{ item.predicted_class }}</h3>
+
+                            <div class="detail-line">
+                                <span>Prediction ID</span>
+                                <strong>#{{ item.id }}</strong>
+                            </div>
+
+                            <div class="detail-line">
+                                <span>Confidence</span>
+                                <strong class="confidence-value">
+                                    {{ "%.2f"|format(item.confidence) }}%
+                                </strong>
+                            </div>
+
+                            <div class="detail-line">
+                                <span>Date & Time</span>
+                                <strong>{{ item.created_at }}</strong>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- SEARCH EMPTY STATE -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">🔍</div>
+                    <h3>No matching records found</h3>
+                    <p>Try another search term or classification filter.</p>
+                </div>
+
+                <!-- NO HISTORY -->
+                {% if not predictions %}
+
+                <div class="empty-state" style="display:block;margin-top:15px;">
+                    <div class="empty-icon">🌱</div>
+                    <h3>No Prediction History Yet</h3>
+                    <p>Upload a plant image to create your first classification record.</p>
+                    <br>
+                    <a href="{{ url_for('home') }}">
+                        Go to Image Classification →
+                    </a>
+                </div>
+
+                {% endif %}
+
+            </section>
+
+            <footer class="footer">
+                Weed Classification System |
+                MobileNetV2 Deep Learning |
+                SQLite Database |
+                MQTT-Based IoT Communication
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- IMAGE PREVIEW MODAL -->
+    <div class="image-modal" id="imageModal" aria-hidden="true">
+
+        <div class="modal-card" role="dialog"
+            aria-modal="true" aria-labelledby="modalTitle">
+
+            <div class="modal-header">
+
+                <h2 id="modalTitle">Classification Image Preview</h2>
+
+                <button type="button" class="modal-close"
+                    id="closeModal" aria-label="Close image preview">
+                    ×
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="modal-image-frame">
+                    <img src="" alt="Full classification preview"
+                        class="modal-image" id="modalImage">
+                </div>
+
+                <div class="modal-info">
+
+                    <span class="saved-label">
+                        SAVED CLASSIFICATION RESULT
+                    </span>
+
+                    <h3 id="modalClassName">Weed Name</h3>
+
+                    <div class="modal-meta">
+
+                        <div class="meta-box">
+                            <span>Prediction ID</span>
+                            <strong id="modalId">-</strong>
+                        </div>
+
+                        <div class="meta-box">
+                            <span>Confidence Score</span>
+                            <strong id="modalConfidence">-</strong>
+                        </div>
+
+                        <div class="meta-box">
+                            <span>Date & Time</span>
+                            <strong id="modalDate">-</strong>
+                        </div>
+
+                        <div class="meta-box">
+                            <span>Model</span>
+                            <strong>MobileNetV2</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        /* SEARCH AND FILTER */
+
+        const searchInput = document.getElementById("searchInput");
+        const classFilter = document.getElementById("classFilter");
+        const historyCards = document.querySelectorAll(".history-card");
+        const emptyState = document.getElementById("emptyState");
+
+        function filterHistory() {
+
+            const searchValue = searchInput.value.toLowerCase().trim();
+            const selectedClass = classFilter.value.toLowerCase();
+
+            let visibleCount = 0;
+
+            historyCards.forEach(card => {
+
+                const className = card.dataset.class || "";
+                const name = card.dataset.name || "";
+
+                const matchesSearch = name.includes(searchValue);
+
+                const matchesFilter =
+                    selectedClass === "all" ||
+                    className === selectedClass;
+
+                const visible = matchesSearch && matchesFilter;
+
+                card.style.display = visible ? "" : "none";
+
+                if (visible) {
+                    visibleCount++;
+                }
+
+            });
+
+            emptyState.style.display =
+                historyCards.length > 0 && visibleCount === 0
+                    ? "block"
+                    : "none";
+        }
+
+        searchInput.addEventListener("input", filterHistory);
+        classFilter.addEventListener("change", filterHistory);
+
+
+        /* IMAGE PREVIEW */
+
+        const imageModal = document.getElementById("imageModal");
+        const modalImage = document.getElementById("modalImage");
+
+        const modalClassName = document.getElementById("modalClassName");
+        const modalConfidence = document.getElementById("modalConfidence");
+        const modalDate = document.getElementById("modalDate");
+        const modalId = document.getElementById("modalId");
+
+        const closeModalButton = document.getElementById("closeModal");
+
+        let previousFocusedElement = null;
+
+        function openImageModal(button) {
+
+            const imageUrl = button.dataset.image;
+
+            if (!imageUrl) {
+                return;
+            }
+
+            previousFocusedElement = document.activeElement;
+
+            modalImage.src = imageUrl;
+            modalImage.alt = button.dataset.name || "Classification image";
+
+            modalClassName.textContent = button.dataset.name || "Unknown";
+
+            modalConfidence.textContent =
+                (button.dataset.confidence || "0") + "%";
+
+            modalDate.textContent = button.dataset.date || "-";
+
+            modalId.textContent = "#" + (button.dataset.id || "-");
+
+            imageModal.classList.add("show");
+            imageModal.setAttribute("aria-hidden", "false");
+
+            document.body.style.overflow = "hidden";
+
+            imageModal.querySelector(".modal-body").scrollTop = 0;
+
+            closeModalButton.focus();
+        }
+
+        function closeImageModal() {
+
+            imageModal.classList.remove("show");
+            imageModal.setAttribute("aria-hidden", "true");
+
+            document.body.style.overflow = "";
+
+            modalImage.src = "";
+
+            if (previousFocusedElement) {
+                previousFocusedElement.focus();
+            }
+        }
+
+        document.querySelectorAll(".image-open-btn").forEach(button => {
+
+            button.addEventListener("click", function () {
+                openImageModal(this);
+            });
+
+        });
+
+        closeModalButton.addEventListener("click", closeImageModal);
+
+        imageModal.addEventListener("click", function (event) {
+
+            if (event.target === imageModal) {
+                closeImageModal();
+            }
+
+        });
+
+        document.addEventListener("keydown", function (event) {
+
+            if (
+                event.key === "Escape" &&
+                imageModal.classList.contains("show")
+            ) {
+                closeImageModal();
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | Weed Classification</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23166b3b'/%3E%3Cpath d='M75 20C42 20 20 36 20 60c0 12 9 20 20 20 25 0 35-29 35-60Z' fill='%23a7f3b1'/%3E%3Cpath d='M22 78Q43 51 70 29' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">      
+</head>
+
+<body>
+
+<div class="auth-container">
+    <div class="auth-card register-card">
+
+        <div class="brand-icon">🌿</div>
+
+        <h1>Create Account</h1>
+        <p class="subtitle">Join the Weed Classification System</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text"
+                       name="full_name"
+                       placeholder="Enter your full name"
+                       autocomplete="name"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email"
+                       name="email"
+                       placeholder="Enter your email"
+                       autocomplete="email"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+
+                <div class="password-wrapper">
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="Create a strong password"
+                           autocomplete="new-password"
+                           required>
+
+                    <button type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('password', this)">
+                        Show
+                    </button>
+                </div>
+
+                <div class="strength-container">
+                    <div class="strength-track">
+                        <div id="strengthBar"></div>
+                    </div>
+
+                    <p id="strengthText">Password strength: Not entered</p>
+                </div>
+
+                <div class="password-rules">
+                    <p id="lengthRule">○ At least 8 characters</p>
+                    <p id="upperRule">○ One uppercase letter (A-Z)</p>
+                    <p id="lowerRule">○ One lowercase letter (a-z)</p>
+                    <p id="numberRule">○ One number (0-9)</p>
+                    <p id="specialRule">○ One special character (@#$!)</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password</label>
+
+                <div class="password-wrapper">
+                    <input type="password"
+                           id="confirm_password"
+                           name="confirm_password"
+                           placeholder="Confirm your password"
+                           autocomplete="new-password"
+                           required>
+
+                    <button type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('confirm_password', this)">
+                        Show
+                    </button>
+                </div>
+
+                <p id="matchText" class="match-text"></p>
+            </div>
+
+            <button type="submit" class="auth-button">
+                Create Account <span>→</span>
+            </button>
+
+        </form>
+
+        <p class="bottom-text">
+            Already have an account?
+            <a href="{{ url_for('auth.login') }}">Login</a>
+        </p>
+
+        <div class="footer-text">WEED CLASSIFICATION SYSTEM</div>
+
+    </div>
+</div>
+
+<script>
+function togglePassword(id, button) {
+    const field = document.getElementById(id);
+
+    if (field.type === "password") {
+        field.type = "text";
+        button.textContent = "Hide";
+    } else {
+        field.type = "password";
+        button.textContent = "Show";
+    }
+}
+
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirm_password");
+
+function updateRule(id, valid) {
+    const element = document.getElementById(id);
+    element.classList.toggle("valid", valid);
+    element.textContent = (valid ? "✓ " : "○ ") +
+        element.textContent.replace(/^[✓○]\s*/, "");
+}
+
+function checkPassword() {
+    const value = password.value;
+
+    const rules = {
+        length: value.length >= 8,
+        upper: /[A-Z]/.test(value),
+        lower: /[a-z]/.test(value),
+        number: /[0-9]/.test(value),
+        special: /[^A-Za-z0-9]/.test(value)
+    };
+
+    updateRule("lengthRule", rules.length);
+    updateRule("upperRule", rules.upper);
+    updateRule("lowerRule", rules.lower);
+    updateRule("numberRule", rules.number);
+    updateRule("specialRule", rules.special);
+
+    const score = Object.values(rules).filter(Boolean).length;
+    const bar = document.getElementById("strengthBar");
+    const text = document.getElementById("strengthText");
+
+    const levels = [
+        {label: "Very Weak", width: "10%", color: "#dc3545"},
+        {label: "Weak", width: "25%", color: "#dc3545"},
+        {label: "Fair", width: "50%", color: "#f0ad4e"},
+        {label: "Medium", width: "70%", color: "#e6b422"},
+        {label: "Strong", width: "85%", color: "#28a745"},
+        {label: "Very Strong", width: "100%", color: "#087b3e"}
+    ];
+
+    bar.style.width = levels[score].width;
+    bar.style.background = levels[score].color;
+
+    text.textContent = "Password strength: " +
+        (value.length ? levels[score].label : "Not entered");
+
+    checkMatch();
+}
+
+function checkMatch() {
+    const result = document.getElementById("matchText");
+
+    if (!confirmPassword.value) {
+        result.textContent = "";
+    } else if (password.value === confirmPassword.value) {
+        result.textContent = "✓ Passwords match";
+        result.className = "match-text valid";
+    } else {
+        result.textContent = "✗ Passwords do not match";
+        result.className = "match-text invalid";
+    }
+}
+
+password.addEventListener("input", checkPassword);
+confirmPassword.addEventListener("input", checkMatch);
+
+document.querySelector("form").addEventListener("submit", function(event) {
+    const allValid = password.value.length >= 8 &&
+        /[A-Z]/.test(password.value) &&
+        /[a-z]/.test(password.value) &&
+        /[0-9]/.test(password.value) &&
+        /[^A-Za-z0-9]/.test(password.value);
+
+    if (!allValid || password.value !== confirmPassword.value) {
+        event.preventDefault();
+        alert("Please complete all password requirements and confirm your password.");
+    }
+});
+</script>
+
+</body>
+</html>

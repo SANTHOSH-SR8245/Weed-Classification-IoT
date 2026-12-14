@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Weed Classification</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23166b3b'/%3E%3Cpath d='M75 20C42 20 20 36 20 60c0 12 9 20 20 20 25 0 35-29 35-60Z' fill='%23a7f3b1'/%3E%3Cpath d='M22 78Q43 51 70 29' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">      
+</head>
+
+<body>
+
+<div class="auth-container">
+    <div class="auth-card login-card">
+
+        <div class="brand-icon">🌿</div>
+
+        <h1>Welcome Back!</h1>
+
+        <p class="subtitle">
+            Hi there! Login to continue your Weed Classification journey.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email"
+                       name="email"
+                       placeholder="Enter your email"
+                       autocomplete="email"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+
+                <div class="password-wrapper">
+                    <input type="password"
+                           id="loginPassword"
+                           name="password"
+                           placeholder="Enter your password"
+                           autocomplete="current-password"
+                           required>
+
+                    <button type="button"
+                            class="toggle-password"
+                            onclick="toggleLoginPassword()">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="auth-button">
+                Login <span>→</span>
+            </button>
+
+        </form>
+
+        <p class="bottom-text">
+            Don't have an account?
+            <a href="{{ url_for('auth.register') }}">Create Account</a>
+        </p>
+
+        <div class="footer-text">WEED CLASSIFICATION SYSTEM</div>
+
+    </div>
+</div>
+
+<script>
+function toggleLoginPassword() {
+    const field = document.getElementById("loginPassword");
+    const button = document.querySelector(".toggle-password");
+
+    if (field.type === "password") {
+        field.type = "text";
+        button.textContent = "Hide";
+    } else {
+        field.type = "password";
+        button.textContent = "Show";
+    }
+}
+</script>
+
+</body>
+</html>

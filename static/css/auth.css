@@ -1,0 +1,270 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+
+    background:
+        linear-gradient(rgba(12, 48, 27, 0.48),
+                        rgba(12, 48, 27, 0.55)),
+        url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1800")
+        center/cover fixed no-repeat;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 455px;
+}
+
+.auth-card {
+    background: rgba(255, 255, 255, 0.97);
+    padding: 36px;
+    border-radius: 25px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    animation: cardAppear 0.6s ease;
+}
+
+.register-card {
+    max-width: 455px;
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+.brand-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 16px;
+    display: grid;
+    place-items: center;
+    border-radius: 21px;
+    font-size: 36px;
+    background: linear-gradient(135deg, #e4f7e7, #bce9c6);
+    box-shadow: 0 8px 20px rgba(32, 125, 62, 0.15);
+}
+
+h1 {
+    text-align: center;
+    color: #185b32;
+    font-size: 28px;
+    margin-bottom: 9px;
+}
+
+.subtitle {
+    color: #7b8b7e;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 26px;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+label {
+    display: block;
+    color: #315c3c;
+    font-weight: 650;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dce9df;
+    border-radius: 11px;
+    outline: none;
+    font-size: 14px;
+    background: #fbfdfb;
+    color: #294d36;
+    transition: 0.25s;
+}
+
+input:focus {
+    border-color: #29964d;
+    box-shadow: 0 0 0 3px rgba(41, 150, 77, 0.12);
+}
+
+.password-wrapper {
+    display: flex;
+    gap: 8px;
+}
+
+.password-wrapper input {
+    flex: 1;
+    min-width: 0;
+}
+
+.toggle-password {
+    padding: 0 13px;
+    border: none;
+    border-radius: 10px;
+    background: #e7f5e9;
+    color: #18733a;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.toggle-password:hover {
+    background: #d3edd9;
+}
+
+.auth-button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    margin-top: 12px;
+
+    background: linear-gradient(135deg, #269b4d, #145c31);
+    color: white;
+
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.auth-button span {
+    margin-left: 8px;
+    font-size: 19px;
+}
+
+.auth-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(25, 110, 52, 0.25);
+}
+
+.bottom-text {
+    text-align: center;
+    margin-top: 23px;
+    color: #758278;
+    font-size: 13px;
+}
+
+.bottom-text a {
+    color: #218b46;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.bottom-text a:hover {
+    text-decoration: underline;
+}
+
+.footer-text {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #9aaa9e;
+    font-weight: 700;
+}
+
+.message {
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.message.error {
+    color: #b42318;
+    background: #ffeded;
+}
+
+.message.success {
+    color: #16713a;
+    background: #e8f8ed;
+}
+
+/* Password strength */
+
+.strength-container {
+    margin-top: 12px;
+}
+
+.strength-track {
+    height: 7px;
+    background: #e8eee9;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#strengthBar {
+    height: 100%;
+    width: 0;
+    border-radius: 20px;
+    transition: width 0.3s, background 0.3s;
+}
+
+#strengthText {
+    font-size: 12px;
+    color: #78857b;
+    margin-top: 7px;
+    font-weight: 600;
+}
+
+.password-rules {
+    margin-top: 11px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #f5f9f5;
+}
+
+.password-rules p {
+    font-size: 12px;
+    color: #879188;
+    margin: 6px 0;
+}
+
+.password-rules p.valid {
+    color: #168341;
+    font-weight: 650;
+}
+
+.match-text {
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.match-text.valid {
+    color: #168341;
+}
+
+.match-text.invalid {
+    color: #dc3545;
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media(max-width: 480px) {
+    .auth-card {
+        padding: 27px 21px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+}
